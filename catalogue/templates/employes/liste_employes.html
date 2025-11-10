@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Employés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .employes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .employe-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .employe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .employe-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .employe-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+        }
+
+        .employe-info h3 {
+            color: #333;
+            margin-bottom: 0.2rem;
+            font-size: 1.3rem;
+        }
+
+        .employe-info .poste {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-cadre {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-normal {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-genre {
+            background: #e8f5e8;
+            color: #2e7d32;
+            font-size: 0.7rem;
+        }
+
+        .employe-details {
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding: 0.3rem 0;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .employe-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 0.6rem;
+            text-align: center;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-edit:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .messages {
+            margin-bottom: 2rem;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+
+        .no-employes {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-employes h3 {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            background: white;
+        }
+
+        @media (max-width: 768px) {
+            .employes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: 100%;
+            }
+            
+            .employe-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .employe-avatar {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .employe-actions {
+                flex-direction: column;
+            }
+        }
+
+        .cadre-highlight {
+            border-left: 4px solid #1976d2;
+        }
+
+        .normal-highlight {
+            border-left: 4px solid #7b1fa2;
+        }
+
+        .salaire-high {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .salaire-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .salaire-low {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <div class="header">
+            <h1>📊 Gestion des Employés</h1>
+            <p>Plateforme complète de gestion du personnel</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Barre d'actions -->
+        <div class="actions-bar">
+            <a href="{% url 'ajouter_employe' %}" class="btn btn-success">
+                ➕ Ajouter un nouvel employé
+            </a>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="statut-filter">Statut:</label>
+                    <select id="statut-filter" class="filter-select">
+                        <option value="all">Tous</option>
+                        <option value="cadre">Cadres</option>
+                        <option value="normal">Non-cadres</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="tri-select">Trier par:</label>
+                    <select id="tri-select" class="filter-select">
+                        <option value="nom">Nom</option>
+                        <option value="salaire">Salaire</option>
+                        <option value="embauche">Date d'embauche</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_employes }}</div>
+                <div class="stat-label">Employés total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ employes|length }}</div>
+                <div class="stat-label">Employés affichés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    {{ employes|length|default:0 }}
+                </div>
+                <div class="stat-label">Dans la liste</div>
+            </div>
+        </div>
+
+        <!-- Barre de recherche -->
+        <div class="search-bar">
+            <form class="search-form" method="GET" action="">
+                <input type="text" 
+                       name="q" 
+                       class="search-input" 
+                       placeholder="Rechercher un employé par nom ou email..."
+                       value="{{ request.GET.q }}">
+                <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+                {% if request.GET.q %}
+                <a href="{% url 'liste_employes' %}" class="btn btn-secondary">❌ Effacer</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Grille des employés -->
+        <div class="employes-grid">
+            {% for employe in employes %}
+            <div class="employe-card {% if employe.est_cadre %}cadre-highlight{% else %}normal-highlight{% endif %}">
+                <div class="employe-header">
+                    <div class="employe-avatar">
+                        {{ employe.nom|first|upper }}
+                    </div>
+                    <div class="employe-info">
+                        <h3>{{ employe.nom }}</h3>
+                        <div class="poste">
+                            {% if employe.est_cadre %}
+                            <span class="badge badge-cadre">Cadre</span>
+                            {% else %}
+                            <span class="badge badge-normal">Employé</span>
+                            {% endif %}
+                            <span class="badge badge-genre">{{ employe.get_genre_display }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="employe-details">
+                    <div class="detail-item">
+                        <span class="detail-label">📧 Email:</span>
+                        <span>{{ employe.email }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🎂 Âge:</span>
+                        <span>{{ employe.age }} ans</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">💰 Salaire:</span>
+                        <span class="
+                            {% if employe.salaire > 80000 %}salaire-high
+                            {% elif employe.salaire > 50000 %}salaire-medium
+                            {% else %}salaire-low
+                            {% endif %}
+                        ">{{ employe.salaire }} €/an</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">⏰ Heures/semaine:</span>
+                        <span>{{ employe.heures_semaine }}h</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🏖️ Congés restants:</span>
+                        <span>{{ employe.jours_conges }} jours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📅 Embauché le:</span>
+                        <span>{{ employe.date_embauche|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+                
+                <div class="employe-actions">
+                    <a href="{% url 'detail_employe' employe.id %}" class="btn-action btn-view">
+                        👁️ Voir
+                    </a>
+                    <a href="{% url 'modifier_employe' employe.id %}" class="btn-action btn-edit">
+                        ✏️ Modifier
+                    </a>
+                    <a href="{% url 'supprimer_employe' employe.id %}" class="btn-action btn-delete">
+                        🗑️ Supprimer
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-employes">
+                <h3>📭 Aucun employé trouvé</h3>
+                <p>Aucun employé ne correspond à votre recherche ou la base de données est vide.</p>
+                <a href="{% url 'ajouter_employe' %}" class="btn btn-success" style="margin-top: 1rem;">
+                    ➕ Ajouter le premier employé
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pied de page -->
+        {% if employes %}
+        <div style="text-align: center; margin-top: 2rem; color: #666;">
+            <p>Affichage de {{ employes|length }} employé{{ employes|length|pluralize }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Filtrage côté client pour une meilleure expérience utilisateur
+        document.addEventListener('DOMContentLoaded', function() {
+            const statutFilter = document.getElementById('statut-filter');
+            const triSelect = document.getElementById('tri-select');
+            const employeCards = document.querySelectorAll('.employe-card');
+            
+            // Filtrage par statut
+            statutFilter.addEventListener('change', function() {
+                const valeur = this.value;
+                
+                employeCards.forEach(card => {
+                    if (valeur === 'all') {
+                        card.style.display = 'block';
+                    } else if (valeur === 'cadre') {
+                        card.style.display = card.classList.contains('cadre-highlight') ? 'block' : 'none';
+                    } else if (valeur === 'normal') {
+                        card.style.display = card.classList.contains('normal-highlight') ? 'block' : 'none';
+                    }
+                });
+            });
+            
+            // Tri côté client (basique)
+            triSelect.addEventListener('change', function() {
+                const valeur = this.value;
+                const container = document.querySelector('.employes-grid');
+                const cards = Array.from(employeCards);
+                
+                cards.sort((a, b) => {
+                    if (valeur === 'nom') {
+                        return a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent);
+                    } else if (valeur === 'salaire') {
+                        const salaireA = parseFloat(a.querySelector('.detail-item:nth-child(3) span:last-child').textContent);
+                        const salaireB = parseFloat(b.querySelector('.detail-item:nth-child(3) span:last-child').textContent);
+                        return salaireB - salaireA;
+                    }
+                    return 0;
+                });
+                
+                // Réorganiser les cartes
+                cards.forEach(card => container.appendChild(card));
+            });
+            
+            // Animation au chargement
+            employeCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
